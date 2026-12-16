@@ -1,44 +1,44 @@
 # Build Log
 
-This log separates repository evidence from personal history. Entries after Day 1 remain placeholders until dates, hours, and actual work are supplied. The live working tree currently contains uncommitted UI/intake additions; they are not assigned to a day without user confirmation of dates, ownership, and completion. Do not treat plans as completed work.
+Only repository- or commit-verifiable work is recorded as shipped. Hours, personal learning, blockers, customer feedback, and reflective conclusions require the user's confirmation. No day-off status is assumed.
 
 ## Day 1 -- 2026-12-15
-**Hours worked:** 3 (as recorded in the existing log; unverified, user confirmation required)
-**Shipped today:** The committed Day 1 snapshot contains the Next.js 15/React 19/TypeScript/Tailwind 3.4 scaffold and CI workflow; a 21-entry typed model catalog and workload schema; the deterministic cost engine and its test files; the initial Supabase migration, server-side helper, and Gemini intake configuration. Its home page was a static scaffold. The current shared working tree now also contains a workload form, results components, and `/api/intake` Gemini path with spend/rate guards; dates, ownership, and completion are unverified, so these changes are not attributed to Day 1. Report persistence, public sharing, and email remain unwired. Pricing and tier source-status qualifications are documented in the corresponding files.
-**Learned:** Repository note, not a personal retrospective: the cost engine uses assumed routing shares, TTL-based cache-hit estimates, and a 20% committed-capacity assumption. The existing Day 1 log also records a Tailwind v4/PostCSS issue and a switch to Tailwind 3.4; the repository confirms the current Tailwind 3.4 configuration but not the incident details. User confirmation is required for that experience.
-**Stuck on:** The existing Day 1 log lists Gemini quota verification, provisioning Supabase/Resend/Vercel configuration, and three engineering-lead/founder conversations as blockers. Their current status is unknown; user confirmation required. Do not record secret values here.
-**Tomorrow:** The existing Day 1 plan was to implement the deterministic cost engine and at least six non-double-counting tests, then conduct one or two customer conversations. The engine and test files are now present in the repository; completion timing and interview outcomes are unverified and require user confirmation.
+**Hours worked:** 3 (from the original log; unverified, user confirmation required)
+**Shipped today:** The initial repository history records the Next.js 15/React 19/TypeScript/Tailwind 3.4 scaffold, reusable UI primitives, CI workflow, typed workload schema, 21-entry catalog, initial Supabase migration/helper, Gemini intake configuration, deterministic cost engine and tests. The original Day 1 record also says official provider rates and model-tier docs were prepared; current verification status and limitations are documented in `PRICING_SOURCES.md` and `MODEL_TIERS.md`.
+**Learned:** TBD — user input required. The repository and issue history do not establish personal learning.
+**Stuck on:** The original Day 1 log listed Gemini quota verification, provisioning services, and customer conversations as blockers. Current status is TBD — user input required.
+**Tomorrow:** The original plan listed the cost engine/tests and customer conversations. The engine and test files appear in later repository history; completion date and interview outcomes require user confirmation.
 
-## Day 2 -- TBD — user input required
-**Hours worked:** TBD — user input required; also confirm whether this was a day off (if so, record 0 hours and the reason).
-**Shipped today:** TBD — user input required.
+## Day 2 -- 2026-12-16
+**Hours worked:** TBD — user input required.
+**Shipped today:** Git history records features and fixes for Supabase-backed report/lead saving and Resend email, public `/r/[slug]` reports and OG image, CSV import/presets/Markdown export, embedded widget, Gemini spot-check, theme/branding, configurable cost scenarios/routing, Pareto and workload charts, token reconciliation, rate-card drawer, `/api/health`, and expanded documentation. Local verification run on 2026-12-16 against the current working tree: 29 tests passed across 7 files; lint, typecheck, and production build passed. Concurrent source changes remain uncommitted and are excluded from the documentation-only commit. No deployment, screenshots, demo video, customer interviews, or remote CI result is confirmed.
 **Learned:** TBD — user input required.
-**Stuck on:** TBD — user input required.
+**Stuck on:** No verified user account is supplied. Open launch-readiness questions include unresolved provider/catalog entries, unsupported catalog quality scores, missing customer evidence, unverified production service configuration, applying and validating the new atomic-guard migration in the target Supabase database, and inaccurate current privacy/accuracy FAQ and rate-card verification copy. The guard source and migration changes are present in the working tree but are not part of this documentation-only commit.
 **Tomorrow:** TBD — user input required.
 
 ## Day 3 -- TBD — user input required
-**Hours worked:** TBD — user input required; also confirm whether this was a day off (if so, record 0 hours and the reason).
+**Hours worked:** TBD — user input required; confirm day-off status and reason if applicable.
 **Shipped today:** TBD — user input required.
 **Learned:** TBD — user input required.
 **Stuck on:** TBD — user input required.
 **Tomorrow:** TBD — user input required.
 
 ## Day 4 -- TBD — user input required
-**Hours worked:** TBD — user input required; also confirm whether this was a day off (if so, record 0 hours and the reason).
+**Hours worked:** TBD — user input required; confirm day-off status and reason if applicable.
 **Shipped today:** TBD — user input required.
 **Learned:** TBD — user input required.
 **Stuck on:** TBD — user input required.
 **Tomorrow:** TBD — user input required.
 
 ## Day 5 -- TBD — user input required
-**Hours worked:** TBD — user input required; also confirm whether this was a day off (if so, record 0 hours and the reason).
+**Hours worked:** TBD — user input required; confirm day-off status and reason if applicable.
 **Shipped today:** TBD — user input required.
 **Learned:** TBD — user input required.
 **Stuck on:** TBD — user input required.
 **Tomorrow:** TBD — user input required.
 
 ## Day 6 -- TBD — user input required
-**Hours worked:** TBD — user input required; also confirm whether this was a day off (if so, record 0 hours and the reason).
+**Hours worked:** TBD — user input required; confirm day-off status and reason if applicable.
 **Shipped today:** TBD — user input required.
 **Learned:** TBD — user input required.
 **Stuck on:** TBD — user input required.

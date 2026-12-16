@@ -1,33 +1,39 @@
 # Retrospective
 
-The PDF requires a 150–400 word response to each question. The notes below are factual prompts only, not completed personal answers. They are intentionally shorter than the target rather than padded with unverified experience. Add the user's own evidence and voice before treating this retrospective as complete.
+The required response length is 150–400 words for each question. No first-person answers are invented here. Each response remains incomplete until the user supplies and approves their own account.
 
-## 1. The hardest bug you hit, and how you found it: what you suspected, what you tried, what worked.
+## The hardest bug you hit, and how you found it: what you suspected, what you tried, what worked.
 
-**Final response target:** 150–400 words. **Status:** Incomplete; user input required.
+**Target:** 150–400 words. **Status:** TBD — user input required.
 
-The existing Day 1 build log records a Tailwind v4/PostCSS issue involving `ERR_REQUIRE_ESM` on Node v20.17.0 and says switching to Tailwind 3.4 resolved the build. The current repository uses Tailwind 3.4, but the error, diagnosis, troubleshooting steps, and resolution are not independently evidenced by the repository. Confirm whether this was the hardest bug and provide the actual symptoms, hypotheses, attempts, and outcome. Do not treat this note as a verified first-person account.
+An earlier Day 1 log mentions a Tailwind v4/PostCSS `ERR_REQUIRE_ESM` issue and says moving to Tailwind 3.4 resolved it. Current package configuration uses Tailwind 3.4, but that does not verify the actual error, that it was the hardest bug, what was suspected, what experiments were tried, or what ultimately fixed it. Please provide the symptom, diagnostic steps, and outcome in your own words. This existing note is not a verified personal retrospective.
 
-## 2. A decision you reversed during the week, and what changed your mind.
+## A decision you reversed during the week, and what changed your mind.
 
-**Final response target:** 150–400 words. **Status:** Incomplete; user input required.
+**Target:** 150–400 words. **Status:** TBD — user input required.
 
-No decision reversal or reason for changing direction is established by the available repository evidence. The Tailwind version in the current package configuration does not, by itself, prove what decision was reversed or why. Provide the original decision, the evidence or experience that changed your view, and the final choice.
+No decision reversal or reason for changing direction is established by commits or source code. A dependency's current value does not reveal the original choice or the evidence that changed it. Provide the initial decision, what new information or experience prompted the reversal, and the final decision.
 
-## 3. How your intake prompt evolved: show one input that broke an early version and how you fixed it.
+## How your intake prompt evolved: show one input that broke an early version and how you fixed it.
 
-**Final response target:** 150–400 words. **Status:** Incomplete; user input required.
+**Target:** 150–400 words. **Status:** TBD — user input required.
 
-The current shared working tree contains `INTAKE_SYSTEM_PROMPT` in `src/lib/gemini/intake.ts`, an example prompt in the workload UI, and a `/api/intake` route. These establish the current intake behavior, not how the prompt evolved. No earlier prompt version, breaking input, or user-authored fix is evidenced. Provide the actual before/after prompt and one representative input that broke the early version, omitting sensitive or customer-identifying data.
+The current source contains an `INTAKE_SYSTEM_PROMPT`, a sample workload description, Zod parsing/normalization, and schema-constrained Gemini output. Repository history does not preserve a confirmed early prompt/input pair or establish who made the changes. Share a sanitized example of the input that broke an early version and the actual before/after prompt or code change. Do not include customer data or secrets.
 
-## 4. How you used AI coding tools: which ones, for what, what you didn't trust them with, and one time they were wrong and you caught it.
+## How you used AI coding tools: which ones, for what, what you didn't trust them with, and one time they were wrong and you caught it.
 
-**Final response target:** 150–400 words. **Status:** Incomplete; user input required.
+**Target:** 150–400 words. **Status:** TBD — user input required.
 
-The repository does not establish which AI coding tools the user used, how they were used, what was distrusted, or whether an error was caught. Do not infer tool use from the presence of the Google GenAI SDK; that dependency is for the intended application intake, not evidence of coding-tool use. Provide the tools, tasks, limits, and one specific checked mistake from personal experience.
+No personal AI coding-tool usage can be inferred from this repository. The Google GenAI SDK is part of SubToken's runtime workload-extraction/spot-check features, not evidence about the user's development tools. Provide the tools and tasks, decisions you verified yourself, what you chose not to delegate, and one specific mistake you caught.
 
-## 5. Self-rating from 1 to 10 on discipline, code quality, design sense, problem-solving, and product thinking, with one sentence of reasoning each.
+## Self-rating from 1 to 10 on discipline, code quality, design sense, problem-solving, and product thinking, with one sentence of reasoning each.
 
-**Final response target:** 150–400 words. **Status:** Incomplete; user input required.
+**Target:** 150–400 words. **Status:** TBD — user input required.
 
-No personal ratings or reasons are assigned here. Supply a 1–10 rating and one evidence-based sentence for each of discipline, code quality, design sense, problem-solving, and product thinking. Repository facts can support reflection, but they cannot substitute for the user's own assessment.
+- **Discipline:** TBD — user rating and reason required.
+- **Code quality:** TBD — user rating and reason required.
+- **Design sense:** TBD — user rating and reason required.
+- **Problem-solving:** TBD — user rating and reason required.
+- **Product thinking:** TBD — user rating and reason required.
+
+Repository artifacts can inform the user's reflection, but are not a substitute for these personal ratings and reasons.

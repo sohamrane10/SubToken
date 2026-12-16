@@ -1,26 +1,26 @@
 # Model Quality Tiers
 
-## How to read these tiers
+## Evidence and limits
 
-The tier names below reproduce the current `qualityTier` and `supportedTasks` values in `src/data/models.ts`; they are internal selection labels, not provider-defined quality grades. The task list in each row is the catalog's declared eligibility, not a result of a task-specific evaluation. No local benchmark suite or comparative task results are present in the repository.
+The tier and task mappings here reproduce `qualityTier` and `supportedTasks` in `src/data/models.ts`; they are internal recommendation rules, not provider labels or measured quality guarantees. No local task-specific benchmark run is documented.
 
-The public leaderboard review checked on **2026-12-15** reports Artificial Analysis Intelligence Index scores for three catalog models: GPT-6.3 Astra **64**, Gemini 4 Carbon **60**, and Claude Opus 5.5 **59**. These are general leaderboard scores, not proof of quality for every task. For all other models, the cited provider documentation identifies or describes the model but does not independently establish its tier. Those placements are judgment and should be validated against workload-specific benchmarks before being treated as guarantees.
+The Artificial Analysis leaderboard snapshot reviewed on **2026-12-16** showed GPT-6.3 Astra **64**, Claude Opus 5.5 **59**, and Gemini 4 Carbon **60**. These are general model scores, not evidence that a model meets a given application's task quality bar. The current model registry stores `intelligenceScore` values 64, 63, and 61 for those three models respectively: only Astra matches that snapshot. Opus and Carbon values conflict with the reviewed leaderboard values. The remaining catalog scores have no cited evidence in this repository. Since the Pareto calculation directly consumes these numbers, its quality axis is partly unverified and should not be presented as a validated benchmark.
 
-## Tier definitions and task-specific eligibility
+## Tier definitions and task-specific rules
 
-- **Frontier (`frontier`):** the three models currently assigned the highest catalog tier. This is a relative internal grouping; there is no cutoff score in the implementation.
-- **Workhorse (`workhorse`):** catalog grouping for models between the three frontier entries and the small tier. These placements are heuristic, not a claim that the models have equal quality.
-- **Small (`small`):** catalog grouping for the remaining lower-cost or compact entries. The tier alone does not establish that a model is suitable for a task.
+- **Frontier (`frontier`):** a code label for the three entries currently grouped at the top. It is not a provider tier and no numeric cutoff is implemented.
+- **Workhorse (`workhorse`):** an internal middle grouping. It does not imply comparable performance between models.
+- **Small (`small`):** an internal grouping for lower-cost or compact catalog entries. It does not imply task suitability by itself.
 
-Eligibility is deterministic in `isModelEligible`:
+`isModelEligible` applies these rules when finding downgrade candidates:
 
-| Quality preference | Current code rule | Current effect |
-| --- | --- | --- |
-| `must_stay_frontier` | `qualityTier === "frontier"` | Only the three frontier catalog entries qualify for downgrade selection. |
-| `good_enough` | `qualityTier` is `frontier` or `workhorse` | The three frontier and eight workhorse entries qualify. |
-| `cheapest_that_works` | `supportedTasks` contains the selected task | The task-specific catalog mapping below determines eligibility; it does not use a numeric benchmark floor. |
+| User quality preference | Current filter |
+| --- | --- |
+| `must_stay_frontier` | `qualityTier === "frontier"` |
+| `good_enough` | Tier is `frontier` or `workhorse` |
+| `cheapest_that_works` | `supportedTasks` includes the selected task |
 
-| Task | Models eligible under `cheapest_that_works` | Small-tier entries excluded by the current task mapping |
+| Task | Eligible models with `cheapest_that_works` | Task exclusions among small-tier entries |
 | --- | ---: | --- |
 | `classification_extraction` | 21 | None |
 | `summarisation` | 21 | None |
@@ -29,40 +29,40 @@ Eligibility is deterministic in `isModelEligible`:
 | `code_generation` | 14 | All small entries except `deepseek-flash`, `deepseek-flash-offpeak`, and `openai/gpt-oss-120b` |
 | `agentic_multi_step` | 11 | All small entries |
 
-These counts are derived from the current catalog's `supportedTasks` arrays. They are not independent claims that a model is accurate or safe for a given production task.
+All three frontier entries and all eight workhorse entries declare support for all six tasks. Counts above are derived from catalog arrays, not benchmark outcomes. In the current working tree, routing is disabled when the selected quality preference is `must_stay_frontier`; that code change is not part of the documentation-only commit and still needs a focused regression test before this preference is treated as a quality guarantee.
 
-## Current placements, declared tasks, and evidence
+## Current model placements and source references
 
-`All six` means `chat`, `classification_extraction`, `summarisation`, `code_generation`, `rag_qa`, and `agentic_multi_step`. `General non-agentic` means `chat`, `classification_extraction`, `summarisation`, and `rag_qa`.
+Provider documentation links identify the listed model or provider catalog; unless explicitly identified as leaderboard evidence, they do **not** prove the quality placement. Every placement other than the three general leaderboard snapshots below is judgment pending task-specific evaluation.
 
-| Model ID | Current tier | Catalog-declared tasks | Public evidence and placement status |
+| Model ID | Current tier | Catalog-declared tasks | Public reference and evidence status |
 | --- | --- | --- | --- |
-| `gpt-6.3-astra` | Frontier | All six | [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models): score 64 in the reviewed snapshot. Score is general, not a task-specific guarantee. |
-| `claude-opus-5-5` | Frontier | All six | [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models): score 59 in the reviewed snapshot. Score is general, not a task-specific guarantee. |
-| `gemini-4-carbon` | Frontier | All six | [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models): score 60 in the reviewed snapshot. Score is general, not a task-specific guarantee. |
-| `gpt-6.2-sol` | Workhorse | All six | [OpenAI model documentation](https://developers.openai.com/api/docs/models): provider reference; workhorse placement is internal judgment, not a cited comparative score. |
-| `claude-sonnet-5-5` | Workhorse | All six | [Anthropic model documentation](https://platform.claude.com/docs/en/about-claude/models): provider reference; workhorse placement is internal judgment, not a cited comparative score. |
-| `gemini-4-hydrogen` | Workhorse | All six | [Gemini model documentation](https://ai.google.dev/gemini-api/docs/models): provider reference; workhorse placement is internal judgment, not a cited comparative score. |
-| `mistral-large-4` | Workhorse | All six | [Mistral API pricing documentation](https://docs.mistral.ai/inference/pricing/): model/rate reference; workhorse placement is internal judgment, not a cited comparative score. |
-| `deepseek-v4-pro` | Workhorse | All six | [DeepSeek pricing documentation](https://api-docs.deepseek.com/quick_start/pricing): model/rate reference; workhorse placement is internal judgment, not a cited comparative score. |
-| `qwen/qwen3.8-27b` | Workhorse | All six | [Groq model documentation](https://console.groq.com/docs/models): provider reference; exact catalog entry was not confirmed in the supplied current-page review. Tier remains internal judgment. |
-| `Qwen/Qwen3.7-Max` | Workhorse | All six | [Together serverless model catalog](https://docs.together.ai/docs/serverless/models): provider reference; exact catalog entry was not confirmed in the supplied current-page review. Tier remains internal judgment. |
-| `meta-llama/Llama-3.3-70B-Instruct-Turbo` | Workhorse | All six | [Together serverless model catalog](https://docs.together.ai/docs/serverless/models): provider reference; exact catalog entry was not confirmed in the supplied current-page review. Tier remains internal judgment. |
-| `gpt-6-luna` | Small | General non-agentic | [OpenAI model documentation](https://developers.openai.com/api/docs/models): provider reference; small placement is internal judgment, not a cited comparative score. |
-| `claude-haiku-5-5` | Small | General non-agentic | [Anthropic model documentation](https://platform.claude.com/docs/en/about-claude/models): provider reference; small placement is internal judgment, not a cited comparative score. |
-| `gemini-3.5-flash-lite` | Small | General non-agentic | [Gemini model documentation](https://ai.google.dev/gemini-api/docs/models): provider reference; small placement is internal judgment, not a cited comparative score. |
-| `mistral-small-4` | Small | General non-agentic | [Mistral API pricing documentation](https://docs.mistral.ai/inference/pricing/): model/rate reference; small placement is internal judgment, not a cited comparative score. |
-| `ministral-3-3b` | Small | `classification_extraction`, `summarisation` | [Mistral API pricing documentation](https://docs.mistral.ai/inference/pricing/): model/rate reference; task restriction and small placement are internal catalog judgment, not benchmark results. |
-| `deepseek-flash` | Small | General non-agentic, `code_generation` | [DeepSeek pricing documentation](https://api-docs.deepseek.com/quick_start/pricing): model/rate reference; code eligibility and small placement are internal catalog judgment, not benchmark results. |
-| `deepseek-flash-offpeak` | Small | General non-agentic, `code_generation` | [DeepSeek pricing documentation](https://api-docs.deepseek.com/quick_start/pricing): same model at an off-peak schedule, not a distinct capability tier; placement is internal judgment. |
-| `openai/gpt-oss-120b` | Small | General non-agentic, `code_generation` | [Groq model documentation](https://console.groq.com/docs/models): provider reference; code eligibility and small placement are internal catalog judgment, not benchmark results. |
-| `openai/gpt-oss-20b` | Small | General non-agentic | [Groq model documentation](https://console.groq.com/docs/models): provider reference; small placement is internal judgment, not a cited comparative score. |
-| `meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo` | Small | `chat`, `classification_extraction`, `summarisation` | [Together serverless model catalog](https://docs.together.ai/docs/serverless/models): provider reference; exact catalog entry was not confirmed in the supplied current-page review. Tier and task mapping remain internal judgment. |
+| `gpt-6.3-astra` | Frontier | All six | [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models), score 64 in reviewed snapshot; general score only. |
+| `claude-opus-5-5` | Frontier | All six | [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models), score 59 in reviewed snapshot; code score 63 conflicts. |
+| `gemini-4-carbon` | Frontier | All six | [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models), score 60 in reviewed snapshot; code score 61 conflicts. |
+| `gpt-6.2-sol` | Workhorse | All six | [OpenAI model docs](https://developers.openai.com/api/docs/models); reference, not comparative quality evidence. |
+| `gpt-6-luna` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa` | [OpenAI model docs](https://developers.openai.com/api/docs/models); reference, placement is heuristic. |
+| `claude-sonnet-5-5` | Workhorse | All six | [Anthropic model docs](https://platform.claude.com/docs/en/about-claude/models); reference, not comparative evidence. |
+| `claude-haiku-5-5` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa` | [Anthropic model docs](https://platform.claude.com/docs/en/about-claude/models); reference, placement is heuristic. |
+| `gemini-4-hydrogen` | Workhorse | All six | [Gemini model docs](https://ai.google.dev/gemini-api/docs/models); reference, not comparative evidence. |
+| `gemini-3.5-flash-lite` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa` | [Gemini model docs](https://ai.google.dev/gemini-api/docs/models); reference, placement is heuristic. |
+| `mistral-large-4` | Workhorse | All six | [Mistral API docs](https://docs.mistral.ai/inference/pricing/); model/rate reference, not tier evidence. |
+| `mistral-small-4` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa` | [Mistral API docs](https://docs.mistral.ai/inference/pricing/); model/rate reference, placement is heuristic. |
+| `ministral-3-3b` | Small | `classification_extraction`, `summarisation` | [Mistral API docs](https://docs.mistral.ai/inference/pricing/); task restriction is internal judgment. |
+| `deepseek-v4-pro` | Workhorse | All six | [DeepSeek pricing docs](https://api-docs.deepseek.com/quick_start/pricing); model/rate reference, not tier evidence. |
+| `deepseek-flash` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa`, `code_generation` | [DeepSeek pricing docs](https://api-docs.deepseek.com/quick_start/pricing); task/tier placement is internal judgment. |
+| `deepseek-flash-offpeak` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa`, `code_generation` | [DeepSeek pricing docs](https://api-docs.deepseek.com/quick_start/pricing); same model under time-based pricing, not a separate capability tier. |
+| `qwen/qwen3.8-27b` | Workhorse | All six | [Groq model docs](https://console.groq.com/docs/models); exact current entry was not confirmed in retrieved table; tier is judgment. |
+| `openai/gpt-oss-120b` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa`, `code_generation` | [Groq model docs](https://console.groq.com/docs/models); provider reference, tier is judgment. |
+| `openai/gpt-oss-20b` | Small | `chat`, `classification_extraction`, `summarisation`, `rag_qa` | [Groq model docs](https://console.groq.com/docs/models); provider reference, tier is judgment. |
+| `Qwen/Qwen3.7-Max` | Workhorse | All six | [Together model catalog](https://docs.together.ai/docs/serverless/models); exact current entry was not confirmed in retrieved table; tier is judgment. |
+| `meta-llama/Llama-3.3-70B-Instruct-Turbo` | Workhorse | All six | [Together model catalog](https://docs.together.ai/docs/serverless/models); exact current entry was not confirmed in retrieved table; tier is judgment. |
+| `meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo` | Small | `chat`, `classification_extraction`, `summarisation` | [Together model catalog](https://docs.together.ai/docs/serverless/models); exact current entry was not confirmed in retrieved table; tier is judgment. |
 
-## Judgment and implementation review notes
+## Judgment and validation needed
 
-1. The frontier grouping is supported by three scores from one general leaderboard snapshot. It should not be read as proof that any of the three is best for every task, nor as proof that models in other tiers cannot perform well on a particular task.
-2. The remaining tier placements have no verified comparative benchmark evidence in this document. The provider links are references for model documentation, not evidence for the tier assignment itself. Validate placements with a documented, task-specific evaluation before making performance promises.
-3. DeepSeek off-peak pricing is a time-based rate for the same model family. It must not be interpreted as a capability upgrade or downgrade.
-4. Review the quality-preference behavior with the application developer: the engine selects a cheapest qualifying model for downgrade, then its routing step can route a configured share of work to a `small` model based on `supportedTasks` alone. That routing lookup does not reapply the chosen quality preference. As written, a report set to `must_stay_frontier` can therefore include a small-tier routing target; the label and behavior may conflict.
-5. Cache eligibility, batch discounts, and provider price accuracy are separate from quality tiers. See [PRICING_SOURCES.md](PRICING_SOURCES.md) for rate verification and unresolved catalog mismatches.
+1. The frontier grouping is a product heuristic. The general leaderboard is not task-specific and the current registry's Opus/Carbon scores do not match the reviewed snapshot.
+2. The remaining 18 catalog score values used by the Pareto chart are not backed by a source in this documentation. Every tier assignment except the three general leaderboard observations is a judgment; provider model pages alone do not substantiate it.
+3. The app's spot-check invokes Gemini models for both sides as a tier proxy. Its Jaccard keyword overlap and latency readings are illustrative, not validation of a user's selected provider/model equivalence.
+4. The current working-tree routing change disables routing for `must_stay_frontier`; it is not part of this documentation-only commit and still needs a focused regression test.
+5. Check exact model IDs and current prices separately in [PRICING_SOURCES.md](PRICING_SOURCES.md). Unknown or mismatched rate entries can invalidate cost rankings regardless of tier.
