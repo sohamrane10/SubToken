@@ -1,4 +1,4 @@
-# SubToken — LLM Cost Optimizer
+# SubToken - LLM Cost Optimizer
 
 SubToken is a local-first workload cost estimator and routing-advice prototype for Meterline. It can accept structured inputs, parse OpenAI/Anthropic usage CSV exports in the browser, or use a server-configured Gemini call to extract fields from plain English. It calculates estimates deterministically, shows cost scenarios and a model Pareto chart, and can save a PII-separated report when the required services are configured.
 
