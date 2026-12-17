@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { sanitizePlainText } from "@/lib/import/input-validators";
 import { SPEND_BANDS } from "@/lib/schemas/leads";
 import type { PortfolioCostReport, WorkloadLineInput } from "@/types/workload";
 
@@ -172,7 +173,7 @@ export function LeadCaptureCard({ lines, report }: LeadCaptureCardProps) {
                   type="text"
                   maxLength={120}
                   value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
+                  onChange={(e) => setCompanyName(sanitizePlainText(e.target.value))}
                   placeholder="Acme AI"
                 />
               </div>
@@ -184,7 +185,7 @@ export function LeadCaptureCard({ lines, report }: LeadCaptureCardProps) {
                   type="text"
                   maxLength={80}
                   value={role}
-                  onChange={(e) => setRole(e.target.value)}
+                  onChange={(e) => setRole(sanitizePlainText(e.target.value))}
                   placeholder="CTO / Staff Engineer / Founder"
                 />
               </div>

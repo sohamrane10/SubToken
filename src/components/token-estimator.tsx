@@ -5,6 +5,7 @@ import { Calculator } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { sanitizePlainText } from "@/lib/import/input-validators";
 
 interface TokenEstimatorProps {
   onApplyEstimate: (avgInputTokens: number, repeatedPrefixShare: number) => void;
@@ -57,8 +58,12 @@ export function TokenEstimator({ onApplyEstimate }: TokenEstimatorProps) {
               <Textarea
                 id="est-sys-prompt"
                 rows={3}
+                maxLength={12000}
                 value={systemPrompt}
-                onChange={(e) => setSystemPrompt(e.target.value)}
+                onDrop={(e) => {
+                  if (e.dataTransfer?.files?.length) e.preventDefault();
+                }}
+                onChange={(e) => setSystemPrompt(sanitizePlainText(e.target.value))}
                 placeholder="Paste your static system instructions or few-shot examples..."
               />
             </div>
@@ -69,8 +74,12 @@ export function TokenEstimator({ onApplyEstimate }: TokenEstimatorProps) {
               <Textarea
                 id="est-usr-prompt"
                 rows={3}
+                maxLength={12000}
                 value={userPrompt}
-                onChange={(e) => setUserPrompt(e.target.value)}
+                onDrop={(e) => {
+                  if (e.dataTransfer?.files?.length) e.preventDefault();
+                }}
+                onChange={(e) => setUserPrompt(sanitizePlainText(e.target.value))}
                 placeholder="Paste a typical user query or retrieved context chunk..."
               />
             </div>

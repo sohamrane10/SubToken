@@ -6,6 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { MODEL_CATALOG } from "@/data/models";
+import {
+  blockInvalidNumberKeys,
+  clampIntegerInput,
+} from "@/lib/import/input-validators";
 import { calculateLineBreakdown } from "@/lib/cost-engine";
 import { formatMoney } from "@/lib/format";
 import type { TaskType } from "@/types/workload";
@@ -84,11 +88,16 @@ export function EmbedWidget() {
             <Input
               id="embed-reqs"
               type="number"
+              inputMode="numeric"
               min={0}
+              max={1000000000}
               step={1000}
               value={requestsPerMonth}
+              onKeyDown={blockInvalidNumberKeys}
               onChange={(e) =>
-                setRequestsPerMonth(Math.max(0, Number(e.target.value) || 0))
+                setRequestsPerMonth(
+                  clampIntegerInput(e.target.value, 0, 1_000_000_000)
+                )
               }
             />
           </div>

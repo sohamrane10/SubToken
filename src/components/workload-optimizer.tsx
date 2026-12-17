@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
   Calculator,
   FileSpreadsheet,
   Plus,
@@ -37,6 +38,13 @@ import {
   calculatePortfolioReport,
 } from "@/lib/cost-engine";
 import { GEMINI_INTAKE_CONFIG } from "@/lib/gemini/config";
+import {
+  blockInvalidNumberKeys,
+  clampIntegerInput,
+  isLikelyPlainText,
+  sanitizePlainText,
+  validateCsvUploadMetadata,
+} from "@/lib/import/input-validators";
 import { SAMPLE_USAGE_CSV, parseUsageCsv } from "@/lib/import/usage-csv";
 import type { InferredFieldName } from "@/lib/schemas/intake";
 import { WorkloadPortfolioSchema } from "@/lib/schemas/workload";
@@ -189,6 +197,7 @@ export function WorkloadOptimizer() {
   } | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  const intakeCardRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const savePlaceholderRef = useRef<HTMLDivElement>(null);
   const csvInputRef = useRef<HTMLInputElement>(null);
@@ -397,29 +406,46 @@ export function WorkloadOptimizer() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 512 * 1024) {
+
+    const metaCheck = validateCsvUploadMetadata(file);
+    if (!metaCheck.ok) {
       setIntakeMessage({
         type: "warning",
-        text: "CSV file is too large (max 512 KB).",
+        text: metaCheck.error,
       });
       return;
     }
+
     const text = await file.text();
+    if (!isLikelyPlainText(text)) {
+      setIntakeMessage({
+        type: "warning",
+        text: "Rejected non-text or binary file content. Please export a plain UTF-8 .csv usage file.",
+      });
+      return;
+    }
     applyCsvContent(text);
   }
 
-  function handleReset() {
+  function handleReset(scrollToStart = false) {
     setPlainEnglish("");
     setLines([createDefaultLine(1)]);
     setInferredMap({});
     setReviewPending(false);
     setHasCalculated(false);
+    setIncludeMeterlineDiscount(true);
     setIntakeMessage(null);
     setValidationError(null);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       // Ignore
+    }
+    if (scrollToStart) {
+      intakeCardRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }
   }
 
@@ -518,134 +544,163 @@ export function WorkloadOptimizer() {
     return (inferredMap[lineId] ?? []).includes(field);
   }
 
+  const resultsSpaceClass = report ? "space-y-8 pb-20 md:pb-0" : "space-y-8";
+
   return (
-    <div className="space-y-8">
+    <div className={resultsSpaceClass}>
       {/* Step 1: Plain-English AI Intake */}
-      <Card className="border-border bg-card shadow-sm transition-colors hover:border-blue-500/40">
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Sparkles className="h-5 w-5 text-blue-500" />
-              Describe Your LLM Workload in Plain English
-            </CardTitle>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setPlainEnglish(EXAMPLE_PROMPT)}
-            >
-              Load example
-            </Button>
-          </div>
-          <CardDescription>
-            Not sure about exact token counts? Describe your stack and traffic, and
-            Gemini extracts structured lines for you to review before any deterministic math runs.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <form onSubmit={handleExtractWithAi} className="space-y-3">
-            <div>
-              <Label htmlFor="plain-english-intake" className="sr-only">
-                Workload description
-              </Label>
-              <Textarea
-                id="plain-english-intake"
-                value={plainEnglish}
-                onChange={(e) => setPlainEnglish(e.target.value)}
-                maxLength={GEMINI_INTAKE_CONFIG.maxInputChars}
-                rows={3}
-                placeholder={EXAMPLE_PROMPT}
-              />
-              <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>
-                  AI is used only to fill the form below; all cost math is deterministic.
-                </span>
-                <span className="tabular-nums">
-                  {plainEnglish.length}/{GEMINI_INTAKE_CONFIG.maxInputChars}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" disabled={isExtracting}>
-                <Wand2 className="h-4 w-4" />
-                {isExtracting ? "Extracting workload..." : "Extract Workload Fields"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() =>
-                  formRef.current?.scrollIntoView({ behavior: "smooth" })
-                }
-              >
-                Enter manually instead
-              </Button>
-              <input
-                ref={csvInputRef}
-                type="file"
-                accept=".csv,text/csv"
-                className="sr-only"
-                aria-label="Import OpenAI or Anthropic usage CSV"
-                onChange={handleCsvFileChange}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => csvInputRef.current?.click()}
-              >
-                <Upload className="h-4 w-4" />
-                Import Usage CSV
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => applyCsvContent(SAMPLE_USAGE_CSV)}
-              >
-                <FileSpreadsheet className="h-4 w-4" />
-                Try sample CSV
-              </Button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-              <span className="text-xs font-medium text-muted-foreground">
-                Quick presets:
-              </span>
-              {STARTER_PRESETS.map((preset) => (
-                <button
-                  key={preset.name}
+      <div ref={intakeCardRef} className="scroll-mt-20">
+        <Card className="border-border bg-card shadow-sm transition-colors hover:border-blue-500/40">
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Sparkles className="h-5 w-5 shrink-0 text-blue-500" />
+                <span>Describe Your LLM Workload in Plain English</span>
+              </CardTitle>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
                   type="button"
-                  onClick={() => handleApplyPreset(preset.lines, preset.name)}
-                  className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/60 hover:bg-blue-500/10 hover:text-blue-400"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setPlainEnglish(EXAMPLE_PROMPT)}
                 >
-                  {preset.name}
-                </button>
-              ))}
-            </div>
-
-            {intakeMessage && (
-              <div
-                role="status"
-                aria-live="polite"
-                className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
-                  intakeMessage.type === "warning"
-                    ? "border-border bg-muted/60 text-foreground"
-                    : "border-blue-500/40 bg-blue-500/10 text-foreground"
-                }`}
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
-                <span>{intakeMessage.text}</span>
+                  Load example
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleReset(true)}
+                  title="Scrap current workload and start over"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Restart
+                </Button>
               </div>
-            )}
-          </form>
-        </CardContent>
-      </Card>
+            </div>
+            <CardDescription>
+              Not sure about exact token counts? Describe your stack and traffic, and
+              Gemini extracts structured lines for you to review before any deterministic math runs.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent>
+            <form onSubmit={handleExtractWithAi} className="space-y-3">
+              <div>
+                <Label htmlFor="plain-english-intake" className="sr-only">
+                  Workload description
+                </Label>
+                <Textarea
+                  id="plain-english-intake"
+                  value={plainEnglish}
+                  onChange={(e) =>
+                    setPlainEnglish(sanitizePlainText(e.target.value))
+                  }
+                  onDrop={(e) => {
+                    if (e.dataTransfer?.files?.length) {
+                      e.preventDefault();
+                      setIntakeMessage({
+                        type: "warning",
+                        text: "Plain-English intake accepts typed text only. Use \"Import Usage CSV\" for .csv files.",
+                      });
+                    }
+                  }}
+                  maxLength={GEMINI_INTAKE_CONFIG.maxInputChars}
+                  rows={3}
+                  placeholder={EXAMPLE_PROMPT}
+                />
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span>
+                    Text input only · all cost math stays 100% deterministic.
+                  </span>
+                  <span className="tabular-nums">
+                    {plainEnglish.length}/{GEMINI_INTAKE_CONFIG.maxInputChars}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <Button type="submit" disabled={isExtracting} className="w-full sm:w-auto">
+                  <Wand2 className="h-4 w-4" />
+                  {isExtracting ? "Extracting workload..." : "Extract Workload Fields"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={() =>
+                    formRef.current?.scrollIntoView({ behavior: "smooth" })
+                  }
+                >
+                  Enter manually instead
+                </Button>
+                <input
+                  ref={csvInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="sr-only"
+                  aria-label="Import OpenAI or Anthropic usage CSV (.csv files only)"
+                  onChange={handleCsvFileChange}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={() => csvInputRef.current?.click()}
+                >
+                  <Upload className="h-4 w-4" />
+                  Import Usage CSV (.csv)
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyCsvContent(SAMPLE_USAGE_CSV)}
+                >
+                  <FileSpreadsheet className="h-4 w-4" />
+                  Try sample CSV
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Quick presets:
+                </span>
+                {STARTER_PRESETS.map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => handleApplyPreset(preset.lines, preset.name)}
+                    className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/60 hover:bg-blue-500/10 hover:text-blue-400"
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
+
+              {intakeMessage && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
+                    intakeMessage.type === "warning"
+                      ? "border-border bg-muted/60 text-foreground"
+                      : "border-blue-500/40 bg-blue-500/10 text-foreground"
+                  }`}
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+                  <span className="min-w-0 break-words">{intakeMessage.text}</span>
+                </div>
+              )}
+            </form>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Step 2: Structured Manual / Review Workload Form */}
-      <div ref={formRef} className="space-y-4">
+      <div ref={formRef} className="scroll-mt-20 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-xl font-semibold tracking-tight">
               {reviewPending
                 ? "Review & Edit Extracted Workload"
@@ -678,10 +733,11 @@ export function WorkloadOptimizer() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={handleReset}
+              onClick={() => handleReset(true)}
+              title="Scrap current workload and start over"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset
+              Restart
             </Button>
             <Button
               type="button"
@@ -732,9 +788,12 @@ export function WorkloadOptimizer() {
                         </Label>
                         <Input
                           id={`label-${line.id}`}
+                          maxLength={80}
                           value={line.label}
                           onChange={(e) =>
-                            updateLine(line.id, { label: e.target.value })
+                            updateLine(line.id, {
+                              label: sanitizePlainText(e.target.value),
+                            })
                           }
                           placeholder="e.g., Support Chat Bot"
                           required
@@ -832,6 +891,11 @@ export function WorkloadOptimizer() {
                         </option>
                       ))}
                     </Select>
+                    {line.taskType === "rag_qa" && (
+                      <p className="text-[11px] leading-snug text-muted-foreground">
+                        RAG / Q&amp;A caches shared retrieved context prefixes and models a configurable 30% easy-lookup routing split by default.
+                      </p>
+                    )}
                   </div>
 
                   {/* Quality Requirement */}
@@ -875,13 +939,22 @@ export function WorkloadOptimizer() {
                     <Input
                       id={`reqs-${line.id}`}
                       type="number"
+                      inputMode="numeric"
                       min={0}
+                      max={1000000000}
                       step={100}
                       value={line.requestsPerMonth}
+                      onKeyDown={blockInvalidNumberKeys}
                       onChange={(e) =>
                         updateLine(
                           line.id,
-                          { requestsPerMonth: Number(e.target.value) || 0 },
+                          {
+                            requestsPerMonth: clampIntegerInput(
+                              e.target.value,
+                              0,
+                              1_000_000_000
+                            ),
+                          },
                           "requestsPerMonth"
                         )
                       }
@@ -900,13 +973,22 @@ export function WorkloadOptimizer() {
                     <Input
                       id={`in-tok-${line.id}`}
                       type="number"
+                      inputMode="numeric"
                       min={0}
+                      max={2000000}
                       step={50}
                       value={line.avgInputTokens}
+                      onKeyDown={blockInvalidNumberKeys}
                       onChange={(e) =>
                         updateLine(
                           line.id,
-                          { avgInputTokens: Number(e.target.value) || 0 },
+                          {
+                            avgInputTokens: clampIntegerInput(
+                              e.target.value,
+                              0,
+                              2_000_000
+                            ),
+                          },
                           "avgInputTokens"
                         )
                       }
@@ -925,13 +1007,22 @@ export function WorkloadOptimizer() {
                     <Input
                       id={`out-tok-${line.id}`}
                       type="number"
+                      inputMode="numeric"
                       min={0}
+                      max={2000000}
                       step={25}
                       value={line.avgOutputTokens}
+                      onKeyDown={blockInvalidNumberKeys}
                       onChange={(e) =>
                         updateLine(
                           line.id,
-                          { avgOutputTokens: Number(e.target.value) || 0 },
+                          {
+                            avgOutputTokens: clampIntegerInput(
+                              e.target.value,
+                              0,
+                              2_000_000
+                            ),
+                          },
                           "avgOutputTokens"
                         )
                       }
@@ -940,7 +1031,7 @@ export function WorkloadOptimizer() {
                   </div>
 
                   {/* Repeated Prefix %, Batch %, and Configurable Routing % */}
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-1">
                         <Label htmlFor={`prefix-${line.id}`} className="text-xs">
@@ -955,16 +1046,19 @@ export function WorkloadOptimizer() {
                       <Input
                         id={`prefix-${line.id}`}
                         type="number"
+                        inputMode="numeric"
                         min={0}
                         max={100}
                         value={line.repeatedPrefixShare}
+                        onKeyDown={blockInvalidNumberKeys}
                         onChange={(e) =>
                           updateLine(
                             line.id,
                             {
-                              repeatedPrefixShare: Math.min(
-                                100,
-                                Math.max(0, Number(e.target.value) || 0)
+                              repeatedPrefixShare: clampIntegerInput(
+                                e.target.value,
+                                0,
+                                100
                               ),
                             },
                             "repeatedPrefixShare"
@@ -987,16 +1081,19 @@ export function WorkloadOptimizer() {
                       <Input
                         id={`batch-${line.id}`}
                         type="number"
+                        inputMode="numeric"
                         min={0}
                         max={100}
                         value={line.batchEligibleShare}
+                        onKeyDown={blockInvalidNumberKeys}
                         onChange={(e) =>
                           updateLine(
                             line.id,
                             {
-                              batchEligibleShare: Math.min(
-                                100,
-                                Math.max(0, Number(e.target.value) || 0)
+                              batchEligibleShare: clampIntegerInput(
+                                e.target.value,
+                                0,
+                                100
                               ),
                             },
                             "batchEligibleShare"
@@ -1012,17 +1109,20 @@ export function WorkloadOptimizer() {
                       <Input
                         id={`routing-${line.id}`}
                         type="number"
+                        inputMode="numeric"
                         min={0}
                         max={100}
                         value={
                           line.routingSplitPct ??
                           ROUTING_SPLIT_BY_TASK[line.taskType].splitPct
                         }
+                        onKeyDown={blockInvalidNumberKeys}
                         onChange={(e) =>
                           updateLine(line.id, {
-                            routingSplitPct: Math.min(
-                              100,
-                              Math.max(0, Number(e.target.value) || 0)
+                            routingSplitPct: clampIntegerInput(
+                              e.target.value,
+                              0,
+                              100
                             ),
                           })
                         }
@@ -1041,12 +1141,22 @@ export function WorkloadOptimizer() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-wrap items-center gap-4">
-              <Button type="submit" size="lg">
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:gap-4">
+              <Button type="submit" size="lg" className="w-full sm:w-auto">
                 <Calculator className="h-4 w-4" />
                 {hasCalculated
                   ? "Recalculate Cost Breakdown"
                   : "Calculate Cost Breakdown"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => handleReset(true)}
+                className="w-full sm:w-auto"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Restart Fresh
               </Button>
               {reviewPending && (
                 <span className="text-xs font-medium text-blue-500">
@@ -1075,6 +1185,10 @@ export function WorkloadOptimizer() {
         <div className="space-y-8 pt-4">
           <ResultsDashboard
             report={report}
+            onBackToForm={() =>
+              formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+            onRestart={() => handleReset(true)}
             onJumpToSave={() =>
               savePlaceholderRef.current?.scrollIntoView({ behavior: "smooth" })
             }
@@ -1084,29 +1198,56 @@ export function WorkloadOptimizer() {
             <LeadCaptureCard lines={lines} report={report} />
           </div>
 
-          {/* Sticky summary pill for quick reference while editing or reading */}
-          <div className="no-print fixed bottom-4 right-4 z-30 hidden items-center gap-3 rounded-full border border-blue-500/40 bg-zinc-950/90 px-4 py-2 text-xs text-white shadow-xl backdrop-blur-md md:flex">
-            <span className="font-mono text-zinc-400">
-              {formatMoney(report.totals.currentMonthlyCost)} →{" "}
-              <strong className="text-blue-400">
-                {formatMoney(report.totals.optimizedMonthlyCost)}/mo
-              </strong>
-            </span>
-            <span className="text-zinc-600">|</span>
-            <span className="font-mono font-semibold text-white">
-              Save {formatMoney(report.totals.annualSavingsTotal)}/yr
-            </span>
+          {/* Sticky summary bar (responsive across mobile & desktop) */}
+          <div className="no-print fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-2 rounded-full border border-blue-500/40 bg-zinc-950/95 px-3 py-2 text-xs text-white shadow-xl backdrop-blur-md md:inset-x-auto md:bottom-4 md:right-4 md:gap-3 md:px-4">
             <button
               type="button"
               onClick={() =>
-                savePlaceholderRef.current?.scrollIntoView({
+                formRef.current?.scrollIntoView({
                   behavior: "smooth",
+                  block: "start",
                 })
               }
-              className="rounded-full bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-blue-500"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-700 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:border-blue-500 hover:text-white"
             >
-              Save Report
+              <ArrowLeft className="h-3 w-3" />
+              Back
             </button>
+
+            <div className="min-w-0 truncate font-mono text-[11px] sm:text-xs">
+              <span className="hidden text-zinc-400 sm:inline">
+                {formatMoney(report.totals.currentMonthlyCost)} →{" "}
+              </span>
+              <strong className="text-blue-400">
+                {formatMoney(report.totals.optimizedMonthlyCost)}/mo
+              </strong>
+              <span className="hidden text-zinc-600 md:inline"> | </span>
+              <span className="hidden font-semibold text-white md:inline">
+                Save {formatMoney(report.totals.annualSavingsTotal)}/yr
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleReset(true)}
+                className="inline-flex items-center gap-1 rounded-full border border-zinc-700 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:border-blue-500 hover:text-white"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Restart
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  savePlaceholderRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                  })
+                }
+                className="rounded-full bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-blue-500"
+              >
+                Save
+              </button>
+            </div>
           </div>
         </div>
       )}

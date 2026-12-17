@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SPOT_CHECK_CONFIG } from "@/lib/schemas/spot-check";
+import { sanitizePlainText } from "@/lib/import/input-validators";
 import type { LineCostBreakdown } from "@/types/workload";
 
 interface SpotCheckSide {
@@ -129,9 +130,15 @@ export function SpotCheckCard({ lines }: SpotCheckCardProps) {
               value={prompt}
               maxLength={SPOT_CHECK_CONFIG.maxPromptChars}
               rows={3}
-              onChange={(e) => setPrompt(e.target.value)}
+              onDrop={(e) => {
+                if (e.dataTransfer?.files?.length) {
+                  e.preventDefault();
+                  setError("Spot-check accepts plain text prompts only.");
+                }
+              }}
+              onChange={(e) => setPrompt(sanitizePlainText(e.target.value))}
             />
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
                 Executes live against Google Gemini API (workload proxy for {activeLine.currentModel.name} vs. {activeLine.recommendedModel.name}).
               </span>
@@ -141,7 +148,12 @@ export function SpotCheckCard({ lines }: SpotCheckCardProps) {
             </div>
           </div>
 
-          <Button type="submit" variant="outline" disabled={isRunning}>
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={isRunning}
+            className="h-auto w-full whitespace-normal py-2.5 text-center leading-snug sm:w-auto"
+          >
             <Play className="h-4 w-4 text-blue-500" />
             {isRunning
               ? "Running Gemini tier preview..."

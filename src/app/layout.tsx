@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EdgeNavigationGesture } from "@/components/edge-navigation";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
@@ -24,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-blue-500/20 selection:text-blue-400">
+        <EdgeNavigationGesture />
         {children}
       </body>
     </html>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -11,6 +12,7 @@ import {
   ExternalLink,
   Info,
   Printer,
+  RotateCcw,
   Sparkles,
   TrendingDown,
 } from "lucide-react";
@@ -63,12 +65,16 @@ interface ResultsDashboardProps {
   report: PortfolioCostReport;
   isPublicView?: boolean;
   onJumpToSave?: () => void;
+  onBackToForm?: () => void;
+  onRestart?: () => void;
 }
 
 export function ResultsDashboard({
   report,
   isPublicView = false,
   onJumpToSave,
+  onBackToForm,
+  onRestart,
 }: ResultsDashboardProps) {
   const [copiedMd, setCopiedMd] = useState(false);
   const [chartTab, setChartTab] = useState<"levers" | "compare" | "pareto">(
@@ -115,10 +121,32 @@ export function ResultsDashboard({
             Validate quality on live traffic before switching.
           </p>
         </div>
-        <div className="no-print flex items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="font-mono text-xs">
             -{pctSaved}% estimated spend
           </Badge>
+          {!isPublicView && onBackToForm && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onBackToForm}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Form
+            </Button>
+          )}
+          {!isPublicView && onRestart && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onRestart}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Restart
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"

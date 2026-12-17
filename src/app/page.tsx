@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { HeaderBackButton } from "@/components/edge-navigation";
 import { EmbedSnippetCard } from "@/components/embed-snippet-card";
 import { RateCardDrawer } from "@/components/rate-card-drawer";
 import { Reveal } from "@/components/reveal";
@@ -41,10 +42,11 @@ export default function HomePage() {
 
       {/* Minimalist Top Bar */}
       <header className="sticky top-0 z-20 border-b border-border/80 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <HeaderBackButton />
             <BrandLogo size={28} />
-            <span className="text-sm font-semibold tracking-tight">
+            <span className="truncate text-sm font-semibold tracking-tight">
               SubToken
             </span>
             <span className="hidden text-xs text-muted-foreground sm:inline">
@@ -53,15 +55,18 @@ export default function HomePage() {
           </div>
           <nav
             aria-label="Primary"
-            className="flex items-center gap-4 text-xs font-medium text-muted-foreground"
+            className="flex shrink-0 items-center gap-2.5 text-xs font-medium text-muted-foreground sm:gap-4"
           >
             <a
               href="#optimizer"
-              className="transition-colors hover:text-foreground"
+              className="hidden transition-colors hover:text-foreground sm:inline whitespace-nowrap"
             >
               Calculator
             </a>
-            <a href="#faq" className="transition-colors hover:text-foreground">
+            <a
+              href="#faq"
+              className="whitespace-nowrap transition-colors hover:text-foreground"
+            >
               FAQ
             </a>
             <RateCardDrawer />

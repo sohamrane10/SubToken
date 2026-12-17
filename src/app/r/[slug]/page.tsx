@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { HeaderBackButton } from "@/components/edge-navigation";
 import { ResultsDashboard } from "@/components/results-dashboard";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -81,9 +82,10 @@ export default async function PublicReportPage({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <HeaderBackButton alwaysVisible />
           <ThemeToggle />
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" size="sm">
             <Link href="/">
               <ArrowLeft className="h-4 w-4" />
               Analyze Your Own Stack
