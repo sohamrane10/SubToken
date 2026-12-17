@@ -1,8 +1,8 @@
 # Pricing Sources
 
-Rates are USD per 1,000,000 input/output tokens. The provider base-rate pages below were rechecked on **2026-12-16**. Read each model's status literally: where marked *catalog only/unverified*, the number is the current code value and is not confirmed by the cited current source review. Where cache details were last checked on 2026-12-15, they are identified separately rather than represented as rechecked on 2026-12-16.
+Rates are USD per 1,000,000 input/output tokens. The official provider base-rate pages below were last checked on **2026-12-16**; this audit did not re-fetch or revalidate those external prices on 2026-12-17. Quoted values describe the bundled catalog snapshot unless explicitly identified as dynamic feed data. Values marked *catalog only/unverified* are implementation values, not confirmed by the linked provider source. Cache details checked on 2026-12-15 are dated separately.
 
-The current working tree updates the catalog's `pricingCheckedAt` metadata and rate-card date to 2026-12-16. That date is a source-review timestamp, not proof that every exact model, cache term, or rate in the registry is verified. Those source-code/UI changes are concurrent and are not included in this documentation-only commit.
+`pricingCheckedAt` in the bundled catalog is a source-review date, not proof that every exact model, cache term, or rate is verified. Runtime pricing can differ from this snapshot when the live sync described below succeeds.
 
 ## OpenAI
 
@@ -73,6 +73,12 @@ Official serverless model catalog: https://docs.together.ai/docs/serverless/mode
 - **Llama 3.1 8B Turbo on Together** (`meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo`): code input **$0.18**, output **$0.18**; exact model/rates **not confirmed**.
 
 The current provider table includes other models, including Qwen3.5 9B at $0.17 / $0.25 and DeepSeek V4.1 Flash 1214 at $0.24 / $0.96, but they are not substitutes for the exact existing IDs. Do not silently substitute them. The code's Qwen cache assumption (write $2.50 / read $0.50), cache support flags, and zero Batch discounts are not confirmed by this current table.
+
+## Runtime feed, cache, and status semantics
+
+The application has `GET` and `POST /api/pricing` endpoints. A fresh process-local or Supabase `model_pricing` snapshot is reused for up to six hours. If it is stale or absent, the route fetches `https://openrouter.ai/api/v1/models`, merges nonzero input/output prices for catalog models with matching `openRouterId` values, and may update cache read/write prices and Batch discounts when corresponding feed IDs are configured. It then attempts to upsert the catalog snapshot. This is lazy, request-triggered refresh, not a scheduled job. The POST force-refresh path is limited to five requests per IP per hour. If refresh fails, the route serves a cached or bundled static catalog with a warning.
+
+The merge marks a matched model `verified` and updates its check date even though the source is OpenRouter, not necessarily the upstream provider's own price sheet. Consequently, this UI status means “matched in the configured OpenRouter feed” and is not independent confirmation of provider billing terms. Unmatched IDs retain their bundled rate and status. OpenRouter's feed is an additional distributor source; it does not resolve the direct-provider uncertainties listed above.
 
 ## Meterline committed-capacity assumption
 

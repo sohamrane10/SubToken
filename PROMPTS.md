@@ -32,10 +32,14 @@ The source contains explicit provider/model mapping examples and token/share est
 
 The current Gemini `responseJsonSchema` includes the catalog's model-ID enum as well as structural definitions. Zod validation and normalization still run afterward. Do not describe the Gemini schema as containing only compact enums.
 
-## 3. Spot-check behavior and limits
+## 3. Local input and upload validation
+
+`src/lib/import/input-validators.ts` sanitizes C0 control characters from text inputs and clamps integer values to their UI bounds. CSV import accepts `.csv` files up to 512 KB with an allowed or empty MIME type, then rejects content that appears binary rather than plain text. These checks are client-side input hygiene; they do not prove a file is a valid provider export or replace server-side authorization and schema validation. The project owner reports deployment, but the live URL/version and deployed validator behavior are not independently verified.
+
+## 4. Spot-check behavior and limits
 
 `POST /api/spot-check` sends the same user prompt through two Gemini model configurations and returns output text, latency, token counts, and Jaccard keyword overlap. It does **not** call the user's selected OpenAI, Anthropic, or other native model endpoint. A matching overlap score does not establish semantic quality or production equivalence. Limits are 600 prompt characters, 220 generated tokens per side, 10 seconds per side, 3 requests/IP/hour, and a $0.02 estimated reservation per run.
 
-## 4. Historical prompt-debugging notes
+## 5. Historical prompt-debugging notes
 
 Earlier documentation described a Gemini schema-state error and model availability failures as historical tests. The repository does not include request logs or test fixtures proving those live incidents. Treat the incident narrative as **unverified** until the user supplies evidence; the current implementation can be described from source as above, but this file does not present an unsupported debugging story as fact.

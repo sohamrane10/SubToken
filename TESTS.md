@@ -1,6 +1,6 @@
 # Automated Tests (`TESTS.md`)
 
-Automated tests use Vitest. The configured GitHub Actions workflow runs lint, typecheck, tests, and build on pushes/pull requests to `main`. No remote workflow result is claimed here.
+Automated tests use Vitest. The configured GitHub Actions workflow runs lint, typecheck, tests, and build on pushes/pull requests to `main`. The latest run for current `main` HEAD passed all four checks on 2026-12-17: [GitHub Actions run 50065037838](https://github.com/sohamrane10/SubToken/actions/runs/50065037838). This verifies that source revision in CI, not the owner-reported deployment.
 
 ## Run
 
@@ -26,4 +26,4 @@ These are unit/schema tests (with mocked external HTTP feeds for pricing/intake/
 
 ## Local verification
 
-On **2026-12-17**, `npm test` passed: **9 test files, 38 tests**. The same local check session also passed `npm run lint`, `npm run typecheck`, and `npm run build` cleanly. This is not a remote CI result.
+On **2026-12-17**, `npm test` passed: **9 test files, 38 tests**. The same local check session also passed `npm run lint`, `npm run typecheck`, and `npm run build`. GitHub Actions passed the same four workflow steps for current HEAD, as linked above. Neither local nor CI checks verify the live deployment, production service configuration, or database migration state.

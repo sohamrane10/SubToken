@@ -2,6 +2,8 @@
 
 The required response length is 150–400 words for each question. No first-person answers are invented here. Each response remains incomplete until the user supplies and approves their own account.
 
+**Verified project context (2026-12-17):** repository history records implementation work on mobile navigation, input validation, and the pricing drawer; the current main commit passed GitHub Actions CI. The project owner reports deployment, but its URL, deployed commit, and production service status were not provided for independent verification. None of these repository facts establish personal learning, decisions, or self-ratings.
+
 ## The hardest bug you hit, and how you found it: what you suspected, what you tried, what worked.
 
 **Target:** 150–400 words. **Status:** TBD — user input required.

@@ -11,16 +11,16 @@ Only repository- or commit-verifiable work is recorded as shipped. Hours, person
 
 ## Day 2 -- 2026-12-16
 **Hours worked:** TBD — user input required.
-**Shipped today:** Git history records features and fixes for Supabase-backed report/lead saving and Resend email, public `/r/[slug]` reports and OG image, CSV import/presets/Markdown export, embedded widget, Gemini spot-check, theme/branding, configurable cost scenarios/routing, Pareto and workload charts, token reconciliation, rate-card drawer, `/api/health`, and expanded documentation. Local verification run on 2026-12-16 against the current working tree: 29 tests passed across 7 files; lint, typecheck, and production build passed. Concurrent source changes remain uncommitted and are excluded from the documentation-only commit. No deployment, screenshots, demo video, customer interviews, or remote CI result is confirmed.
+**Shipped today:** Git history records features and fixes for Supabase-backed report/lead saving and Resend email, public `/r/[slug]` reports and OG image, CSV import/presets/Markdown export, embedded widget, Gemini spot-check, theme/branding, configurable cost scenarios/routing, Pareto and workload charts, token reconciliation, rate-card drawer, `/api/health`, and expanded documentation. Local verification run on 2026-12-16: 29 tests passed across 7 files; lint, typecheck, and production build passed against that day's working tree. The project owner now reports deployment; no URL or production-runtime evidence is documented.
 **Learned:** TBD — user input required.
-**Stuck on:** No verified user account is supplied. Open launch-readiness questions include unresolved provider/catalog entries, unsupported catalog quality scores, missing customer evidence, unverified production service configuration, applying and validating the new atomic-guard migration in the target Supabase database, and inaccurate current privacy/accuracy FAQ and rate-card verification copy. The guard source and migration changes are present in the working tree but are not part of this documentation-only commit.
+**Stuck on:** Personal blockers require user confirmation. Repository-level evidence gaps remain: no canonical deployment URL or deployed commit is recorded, production service/migration state is not independently verified, pricing and quality-score caveats remain, no customer conversations are documented, and current app copy still overstates parts of rate verification and inferred-field review.
 **Tomorrow:** TBD — user input required.
 
-## Day 3 -- TBD — user input required
-**Hours worked:** TBD — user input required; confirm day-off status and reason if applicable.
-**Shipped today:** TBD — user input required.
+## Day 3 -- 2026-12-17
+**Hours worked:** TBD — user input required.
+**Shipped today:** Commits `38d2351` and `3799308` record edge-swipe/contextual back and restart navigation, a mobile pricing-drawer portal/layout, strict CSV/text/integer input validation, RAG/Q&A workload guidance, and validator tests. GitHub Actions CI passed on the current `main` HEAD `379930894d6da384613c5867aeb3791e59f64335e868371ae5f17c390d31ef28` (lint, typecheck, tests, build). The project owner reports deployment, but the live URL/version and production service state are not independently verified.
 **Learned:** TBD — user input required.
-**Stuck on:** TBD — user input required.
+**Stuck on:** Personal blockers require user confirmation. Evidence still needed to verify the reported deployment: canonical URL, deployed commit, and production service/database status.
 **Tomorrow:** TBD — user input required.
 
 ## Day 4 -- TBD — user input required

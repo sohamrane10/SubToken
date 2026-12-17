@@ -14,7 +14,7 @@ These are proposals, not commitments or proven channels:
 
 1. Prepare a transparent technical launch post that explains assumptions, source dates, and benchmark limits; do not claim customer savings without validated data.
 2. Ask relevant developer-community moderators for permission before sharing a calculator or post.
-3. Offer the embed widget to a small set of developer publishers only after verifying the embed, rates, privacy copy, and public deployment.
+3. Offer the embed widget to a small set of developer publishers only after verifying the embed, rates, privacy copy, and the owner-reported deployment against its canonical URL and deployed commit.
 4. Consider a CSV teardown or public-report sharing workflow after confirming what data appears in a report and obtaining user consent.
 5. Meterline waitlist or routing telemetry could be a channel only if that audience/data exists, access is authorized, and any benchmark data is appropriately anonymized. Current availability is unverified.
 
@@ -35,4 +35,4 @@ These events are not currently instrumented. See `METRICS.md`.
 
 ## First-user target
 
-The prior “first 100 users in 30 days” plan is an aspiration, not a forecast or measured result. Define target and dates with the project owner after securing a public deployment, correcting current privacy/accuracy copy, validating pricing and model scores, and collecting initial interview evidence.
+The prior “first 100 users in 30 days” plan is an aspiration, not a forecast or measured result. The project owner reports that the product is deployed, but the canonical URL/version is not available here. Define target and dates with the project owner after verifying that deployment, correcting current privacy/accuracy copy, validating pricing and model scores, and collecting initial interview evidence.

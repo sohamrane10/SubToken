@@ -1,6 +1,6 @@
 # SubToken — Feature Reference
 
-Feature status is based on the committed code in this checkout as of 2026-12-16. Availability in a deployed environment depends on configuration; the application is not deployed from this repository state.
+Feature status is based on the committed code in this checkout as of 2026-12-17. The project owner reports that the application is deployed, but no canonical URL, deployed commit, or production service evidence is present in the repository/GitHub deployment records; availability in that environment is not independently verified.
 
 ## Core workload flow
 
@@ -11,6 +11,8 @@ Feature status is based on the committed code in this checkout as of 2026-12-16.
 - OpenAI/Anthropic usage CSV parsing happens in the browser. The app includes sample CSV and three starter presets.
 - Form draft and plain-English text persist in browser `localStorage`.
 - UI offers a prompt token estimator based on a simple character/word heuristic; it is not a tokenizer and can be inaccurate.
+- CSV uploads are limited to 512 KB and checked for `.csv` extension, allowed MIME types, and likely plain-text content. Plain-text fields are sanitized and integer inputs are clamped to their allowed ranges.
+- Mobile navigation includes edge-swipe back behavior, contextual back/restart controls, and a viewport-contained pricing drawer rendered in a portal.
 
 **Review caveat:** the interface asks users to review inferred values, but calculation is not blocked until each field has been explicitly acknowledged. Do not describe the review as mandatory.
 
@@ -20,7 +22,7 @@ Feature status is based on the committed code in this checkout as of 2026-12-16.
 - Results show KPI cards, per-workload costs and recommendations, a savings-by-lever chart, workload comparison chart, and cost-vs-`intelligenceScore` Pareto chart.
 - Cost scenarios and quality warning notes are implemented. The Pareto chart's quality axis is not fully validated: only three values have a reviewed public leaderboard source and two differ from the registry.
 - A Markdown executive summary can be copied/exported. The results view offers browser print/PDF.
-- The rate card drawer displays all 21 catalog entries synced against the 6-hour Supabase cache (`model_pricing`) and live OpenRouter public feed (`/api/pricing`), showing `Verified` vs `Est.` badges per model and a manual `Refresh Live Rates` trigger. Models without verifiable live/official pricing (`qwen/qwen3.8-27b` and the three Together catalog entries) remain flagged `Est.`.
+- The rate card drawer displays all 21 catalog entries with `Verified` vs `Est.` badges and a manual `Refresh Rates` trigger. `/api/pricing` reuses a Supabase pricing snapshot for up to six hours and fetches OpenRouter on a stale/missing cache; it is request-triggered, not a scheduled job. The code marks exact nonzero OpenRouter matches `verified`, which is feed provenance and not an independent check against the provider's own price sheet. The static catalog leaves `qwen/qwen3.8-27b` and the three Together entries marked `Est.`.
 
 ### Live prompt spot-check
 
@@ -42,14 +44,14 @@ Feature status is based on the committed code in this checkout as of 2026-12-16.
 
 - Intake: 1,500-character limit, 1,200-token output ceiling, 8-second timeout, 10 requests/IP/hour, $0.015 estimated spend reservation per call, and a configured $4.80/day cap.
 - Spot-check: limits described above; reconciles its reservation against returned usage metadata using configured Gemini rates.
-- Live rate refresh (`POST /api/pricing`): 5 requests/IP/hour; automatically reads/writes `public.model_pricing` with a 6-hour TTL and falls back cleanly to the bundled catalog if OpenRouter or Supabase is unavailable.
+- Live rate refresh: `GET /api/pricing` lazily reuses or refreshes the cache; `POST` force-refresh is limited to 5 requests/IP/hour. Data uses a 6-hour freshness window and falls back to cached or bundled catalog values if refresh is unavailable.
 - Lead saving: 5 requests/IP/hour; recent duplicate submissions are deduplicated by a 60-second in-memory cache.
-- Rate limits and daily spend reservations execute atomically in Postgres via `SECURITY INVOKER` + `FOR UPDATE` RPCs (`supabase/migrations/20261216000002_atomic_guards.sql`) and fail closed on configured RPC errors or on Vercel without Supabase; only local non-Vercel operation without Supabase falls back to process memory. Migrations `20261216000002_atomic_guards.sql` and `20261216000003_live_pricing.sql` are applied to the configured development Supabase database. Fallback report stores remain process-local when Supabase is unconfigured.
+- Rate limits and daily spend reservations execute through Postgres RPCs (`supabase/migrations/20261216000002_atomic_guards.sql`) and fail closed on configured RPC errors or on Vercel without Supabase; only local non-Vercel operation without Supabase falls back to process memory. The repository records migrations `20261216000002_atomic_guards.sql` and `20261216000003_live_pricing.sql` as applied to a configured development Supabase database; this audit did not verify a production database. Fallback report stores remain process-local when Supabase is unconfigured.
 - The code uses a server-side Supabase service-role client. Deployments must apply migrations and configure secrets safely.
 
 ## Not included or not yet verified
 
 - No verified customer conversations, quotes, or testimonials are included. See `CUSTOMER_CONVERSATIONS.md`.
-- No production deployment URL, public screenshots, or demo video are available.
+- The owner reports deployment, but no canonical URL or deployed commit is supplied or independently verified. Public screenshots and demo video are not documented.
 - No production load, uptime, security, accessibility, retention, or privacy audit is documented.
 - Provider quality scores (`intelligenceScore`), routing shares, cache-hit assumptions, Batch terms, and Meterline discount claims have unresolved caveats documented in `PRICING_SOURCES.md`, `MODEL_TIERS.md`, and `UNIT_ECONOMICS.md`. Unverified rate rows are explicitly labeled `Est.` in both the Rate Card drawer and Top-3 Options table.

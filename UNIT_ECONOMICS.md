@@ -4,9 +4,9 @@
 
 This is an input template, not a financial forecast. No verified Meterline price list, wholesale costs, gross margin, retention, customer count, CAC, contract value, cloud bill, or conversion data was provided. Prior concrete customer, margin, CAC, funnel, and ARR figures were unsupported and have been removed rather than presented as facts.
 
-The application code contains an estimated **$0.015 intake reservation per request**, a configured **$4.80/day** Gemini spend ceiling, and a **$0.02 spot-check reservation**. These are engineering guard assumptions, not measured provider charges. The guards are not guaranteed global/atomic enforcement; see `ARCHITECTURE.md`.
+The application code contains an estimated **$0.015 intake reservation per request**, a configured **$4.80/day** Gemini spend ceiling, and a **$0.02 spot-check reservation**. These are engineering guard assumptions, not measured provider charges. Configured Supabase uses atomic Postgres RPCs; local non-Vercel execution without Supabase uses process-local state, and Vercel fails closed without Supabase. The project owner reports deployment, but production Supabase configuration/migration status was not independently verified. These reservations are not a production spend audit; see `ARCHITECTURE.md`.
 
-The optional 20% Meterline discount in the calculator is an assignment/product assumption. It does not establish an available contract, customer savings, provider rate, or Meterline margin.
+The optional 20% Meterline discount in the calculator is an assignment/product assumption. It does not establish an available contract, customer savings, provider rate, or Meterline margin. The owner reports deployment, but no production hosting/database bills or independently verified deployed configuration are available in this repository.
 
 ## Inputs required
 

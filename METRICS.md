@@ -2,7 +2,7 @@
 
 ## Status
 
-These are proposed metrics, not collected results. No product analytics/event instrumentation or measured funnel data was found in the repository. No current visitor, calculation, report-save, lead, referral, or call-booking count is available.
+These are proposed metrics, not collected results. No product analytics/event instrumentation or measured funnel data was found in the repository. The project owner reports deployment, but the canonical URL and production analytics configuration are not available to verify. No current visitor, calculation, report-save, lead, referral, or call-booking count is available.
 
 ## Candidate north-star metric
 

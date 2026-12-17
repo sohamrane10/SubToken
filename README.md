@@ -2,18 +2,18 @@
 
 SubToken is a local-first workload cost estimator and routing-advice prototype for Meterline. It can accept structured inputs, parse OpenAI/Anthropic usage CSV exports in the browser, or use a server-configured Gemini call to extract fields from plain English. It calculates estimates deterministically, shows cost scenarios and a model Pareto chart, and can save a PII-separated report when the required services are configured.
 
-> **Deployment:** Not deployed. No remote is configured in this checkout. Local production build and checks passed on 2026-12-16; this is not a production deployment or remote CI result.
+> **Deployment:** The project owner reports that the application is deployed. This checkout does not contain a canonical public URL or deployment configuration; the local `NEXT_PUBLIC_APP_URL` is `localhost`, and GitHub has no deployment records for this repository. The live deployment/version and its production services could not be independently verified in this audit.
 >
 > **Demo video / product screenshots:** TBD. `public/poster.jpg` is a poster asset, not a live-browser screenshot or demo recording.
 
 ## Current status and launch caveats
 
-- The model catalog contains 21 IDs across seven providers and syncs automatically against live OpenRouter pricing every 6 hours via `GET`/`POST /api/pricing` cached in Supabase `public.model_pricing` (with bundled catalog fallback when offline). Entries without verified rates (Groq Qwen and Together catalog models) carry an explicit `Est.` badge in the UI; see [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md).
+- The model catalog contains 21 IDs across seven providers. `GET /api/pricing` reuses a Supabase pricing snapshot for up to six hours; on a stale/missing cache it fetches OpenRouter when available, while `POST /api/pricing` requests a rate-limited refresh. This is request-triggered refresh, not a scheduled job. The code marks matched nonzero OpenRouter entries `verified`; that badge means feed match, not independent confirmation against the model provider's own current price sheet. See [PRICING_SOURCES.md](PRICING_SOURCES.md) for model-level caveats.
 - The Pareto chart consumes internal `intelligenceScore` values. Only three models have corresponding public leaderboard scores in the reviewed source snapshot; other values are not validated benchmark results.
 - AI extraction and report saving require server configuration. Supabase and Resend are optional for local operation but must be configured and verified for durable reports/email. In-memory fallbacks are not durable.
-- Atomic Supabase RPCs (`20261216000002_atomic_guards.sql`) and live pricing cache (`20261216000003_live_pricing.sql`) are applied on the configured Supabase project; configured RPC failures and Vercel deployments without Supabase fail closed.
-- The landing FAQ accurately describes Gemini intake data flow, public report workload-label exposure, and live pricing sync + `Est.` rate badges.
-- No customer interviews, public deployment URL, browser screenshots, measured acquisition results, pricing contracts, or validated unit-economics inputs are documented yet.
+- The tracked migrations define atomic Supabase guard RPCs and the live pricing cache. Earlier repository documentation records these migrations as applied to a configured development Supabase database; production database application and runtime behavior have not been independently verified here. Configured guard RPC failures and Vercel deployments without Supabase fail closed.
+- The current source FAQ describes Gemini intake, public report labels, and pricing refresh, but its pricing-verification and “review before math” wording still overstates the evidence/required UI behavior. See [LANDING_COPY.md](LANDING_COPY.md); application copy is not changed by this documentation update.
+- No customer interviews, canonical public URL, browser screenshots, measured acquisition results, pricing contracts, or validated unit-economics inputs are documented. Deployment is owner-reported, not independently verified.
 
 ## Quick start
 
@@ -36,7 +36,7 @@ npm test
 npm run build
 ```
 
-Local run on **2026-12-17**: `npm run lint`, `npm run typecheck`, `npm test` (38 tests passed across 9 files), and `npm run build` all passed cleanly. No remote CI result is asserted for uncommitted local changes yet.
+Local run on **2026-12-17**: `npm run lint`, `npm run typecheck`, `npm test` (38 tests passed across 9 files), and `npm run build` all passed. GitHub Actions also passed all four checks for current `main` HEAD `379930894d6da384613c5867aeb3791e59f64335e868371ae5f17c390d31ef28` ([run 50065037838](https://github.com/sohamrane10/SubToken/actions/runs/50065037838)). This verifies repository CI, not production deployment.
 
 ## Implemented product flow
 
