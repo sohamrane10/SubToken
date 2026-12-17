@@ -8,7 +8,7 @@ Automated tests use Vitest. The configured GitHub Actions workflow runs lint, ty
 npm test
 ```
 
-## Test inventory — 34 tests in 8 files
+## Test inventory — 38 tests in 9 files
 
 | File | Count | Coverage |
 | --- | ---: | --- |
@@ -17,6 +17,7 @@ npm test
 | `src/lib/pricing/live-sync.test.ts` | 5 | OpenRouter Zod feed parsing, pricing/cache/batch merge, unmapped model preservation, Supabase row application, and HTTP 503 static fallback. |
 | `src/lib/pareto.test.ts` | 1 | Pareto frontier and dominated points across catalog models. |
 | `src/lib/import/usage-csv.test.ts` | 3 | OpenAI/Anthropic CSV parsing, aggregation and invalid input handling. |
+| `src/lib/import/input-validators.test.ts` | 4 | Strict CSV MIME/extension/binary payload checks, plain-text control-char sanitization, and integer input clamping. |
 | `src/lib/gemini/intake.test.ts` | 5 | Structured output parsing, malformed/out-of-range response rejection, model normalization, timeout/key fallback and guard behavior in test conditions. |
 | `src/lib/gemini/spot-check.test.ts` | 3 | Spot-check schema/bounds, rate guard behavior, and deterministic Jaccard overlap. |
 | `src/lib/reports/reports.test.ts` | 3 | Lead schema, public report separation of email/company fields, and lead rate limiting. |
@@ -25,4 +26,4 @@ These are unit/schema tests (with mocked external HTTP feeds for pricing/intake/
 
 ## Local verification
 
-On **2026-12-16**, `npm test` passed: **8 test files, 34 tests**. The same local check session also passed `npm run lint`, `npm run typecheck`, and `npm run build` cleanly. This is not a remote CI result.
+On **2026-12-17**, `npm test` passed: **9 test files, 38 tests**. The same local check session also passed `npm run lint`, `npm run typecheck`, and `npm run build` cleanly. This is not a remote CI result.

@@ -36,7 +36,7 @@ npm test
 npm run build
 ```
 
-Local run on **2026-12-16**: `npm run lint`, `npm run typecheck`, `npm test` (34 tests passed across 8 files), and `npm run build` all passed cleanly. No remote CI result or Vercel deployment is asserted yet.
+Local run on **2026-12-17**: `npm run lint`, `npm run typecheck`, `npm test` (38 tests passed across 9 files), and `npm run build` all passed cleanly. No remote CI result is asserted for uncommitted local changes yet.
 
 ## Implemented product flow
 

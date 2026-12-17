@@ -15,7 +15,7 @@ This reference reflects source and configuration present in the local repository
 | Database | Supabase JS `^2.109.0`, Postgres, `ws` | Optional durable report/lead and guard storage; server-side service role. |
 | Email | Resend `^6.45.0` | Optional report email when configured. |
 | Charts | Recharts `^3.11.3`, Next dynamic import | Results visualizations, including Pareto plot. |
-| Testing | Vitest `^3.1.1` | 34 tests in 8 files. |
+| Testing | Vitest `^3.1.1` | 38 tests in 9 files. |
 | CI | ESLint `^9.24.0`, GitHub Actions | Workflow configured for lint, typecheck, tests and build. No remote CI result is asserted. |
 | Hosting | Vercel is documented as the intended host | No deployment or production configuration verified. |
 
@@ -51,6 +51,6 @@ Intake limits description length, output tokens, timeout, per-IP rate and reserv
 
 ## Verification snapshot
 
-On 2026-12-16, local verification completed cleanly on the updated codebase: `npm run lint`, `npm run typecheck`, `npm test` (34 tests / 8 files), and `npm run build` all passed with exit code 0. The production build reported 159 kB First Load JS for `/`. These local results do not guarantee remote CI status or deployed Vercel runtime capacity.
+On 2026-12-17, local verification completed cleanly on the updated codebase: `npm run lint`, `npm run typecheck`, `npm test` (38 tests / 9 files), and `npm run build` all passed with exit code 0. The production build reported 162 kB First Load JS for `/`. These local results do not guarantee remote CI status or deployed Vercel runtime capacity.
 
 For the implemented-vs-proposed system diagram, use `ARCHITECTURE.md`; for unsupported product claims and launch blockers, use `FEATURES.md`.
